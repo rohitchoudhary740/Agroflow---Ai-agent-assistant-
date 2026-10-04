@@ -21,6 +21,8 @@ interface VoiceAssistantProps {
   onAddCalendarEvent?: (event: any) => void;
   onUpdateFarmProfile?: (updatedData: Partial<FarmData>) => void;
   onChangeLanguage?: (lang: Language) => void;
+  isOpen?: boolean;
+  onToggleOpen?: () => void;
 }
 
 // Localized UI and text labels for English, Hindi, and Hebrew
@@ -167,9 +169,12 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   isIrrigating = false,
   onAddCalendarEvent,
   onUpdateFarmProfile,
-  onChangeLanguage
+  onChangeLanguage,
+  isOpen: controlledIsOpen,
+  onToggleOpen
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
   const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'analyzing' | 'speaking'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [textInput, setTextInput] = useState("");
@@ -633,37 +638,41 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   };
 
   const toggleOpen = () => {
-    if (!isOpen) {
-      setIsOpen(true);
-      setErrorMessage(null);
+    if (onToggleOpen) {
+      onToggleOpen();
     } else {
-      setIsOpen(false);
+      setInternalIsOpen(prev => !prev);
+    }
+    if (isOpen) {
       stopListening();
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
+    } else {
+      setErrorMessage(null);
     }
   };
 
   const buttonClass = isOpen
-    ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-100'
-    : 'bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 hover:scale-105 active:scale-95';
+    ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/20 shadow-xl'
+    : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white shadow-xl shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:scale-105 active:scale-95 ring-2 ring-emerald-400/30';
 
   return (
     <>
       {/* Floating Panel (Advisor Panel) */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 md:bottom-24 md:right-8 w-[340px] md:w-[400px] h-[520px] max-h-[85vh] bg-white rounded-[32px] shadow-2xl border border-emerald-50 flex flex-col overflow-hidden z-[100] animate-in slide-in-from-bottom-6 duration-300">
+        <div className="fixed bottom-20 md:bottom-24 right-4 md:right-8 w-[calc(100vw-2rem)] sm:w-[380px] md:w-[420px] h-[540px] max-h-[85vh] glass-card-elevated bg-white/95 dark:bg-slate-900/95 rounded-[32px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-col overflow-hidden z-[100] animate-in slide-in-from-bottom-6 duration-300 backdrop-blur-xl">
           
           {/* Panel Header */}
-          <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 p-4 shrink-0 text-white flex justify-between items-center">
-            <div className="flex items-center space-x-3 rtl:space-x-reverse">
-              <div className="p-2 bg-white/10 rounded-2xl">
-                <Sparkles className="w-5 h-5 text-emerald-100" />
+          <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 dark:from-emerald-800 dark:via-slate-800 dark:to-slate-900 p-4 shrink-0 text-white flex justify-between items-center relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 w-24 h-24 bg-emerald-400/20 rounded-full blur-xl pointer-events-none" />
+            <div className="flex items-center space-x-3 rtl:space-x-reverse relative z-10">
+              <div className="p-2 bg-white/15 dark:bg-emerald-500/20 rounded-2xl border border-white/20 dark:border-emerald-400/20">
+                <Sparkles className="w-5 h-5 text-emerald-200" />
               </div>
               <div>
-                <h3 className="font-semibold text-sm tracking-tight leading-none">{texts.advisorTitle}</h3>
-                <span className="text-[10px] text-emerald-100/90 flex items-center mt-1">
+                <h3 className="font-semibold text-sm tracking-tight leading-none text-white">{texts.advisorTitle}</h3>
+                <span className="text-[10px] text-emerald-100/90 dark:text-emerald-200/80 flex items-center mt-1 font-medium">
                   <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${voiceStatus !== 'idle' ? 'bg-amber-400 animate-ping' : 'bg-emerald-300'} rtl:ml-1.5 rtl:mr-0`} />
                   {voiceStatus === 'listening' ? texts.listening 
                     : voiceStatus === 'analyzing' ? texts.analyzing 
@@ -673,7 +682,7 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
               </div>
             </div>
             
-            <div className="flex items-center space-x-1 rtl:space-x-reverse">
+            <div className="flex items-center space-x-1 rtl:space-x-reverse relative z-10">
               <button 
                 onClick={() => {
                   const muted = !isAudioMuted;
@@ -683,14 +692,14 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                     if (voiceStatus === 'speaking') setVoiceStatus('idle');
                   }
                 }} 
-                className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-emerald-100"
+                className="p-2 hover:bg-white/15 rounded-xl transition-colors text-emerald-100/90 hover:text-white"
                 title={isAudioMuted ? "Unmute Voice" : "Mute Voice"}
               >
-                {isAudioMuted ? <VolumeX className="w-4 h-4 text-red-300" /> : <Volume2 className="w-4 h-4" />}
+                {isAudioMuted ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4" />}
               </button>
               <button 
                 onClick={toggleOpen} 
-                className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-white"
+                className="p-2 hover:bg-white/15 rounded-xl transition-colors text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -698,11 +707,11 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
           </div>
 
           {/* Context Banner */}
-          <div className="px-4 py-1.5 shrink-0 text-[10px] font-medium border-b border-gray-100 flex items-center justify-between text-gray-500 bg-emerald-50/50">
-            <div className="flex items-center space-x-1 md:space-x-2">
-              <span>{farmData ? texts.contextBanner : texts.noContextBanner}</span>
+          <div className="px-4 py-2 shrink-0 text-[11px] font-medium border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-500 dark:text-slate-400 bg-emerald-50/60 dark:bg-slate-800/50">
+            <div className="flex items-center space-x-1.5 md:space-x-2">
+              <span className="truncate max-w-[160px] sm:max-w-none">{farmData ? texts.contextBanner : texts.noContextBanner}</span>
               {farmData && (
-                <span className="text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200/50 dark:border-emerald-800/50 px-2 py-0.5 rounded-full font-bold text-[10px]">
                   {farmData.crop}
                 </span>
               )}
@@ -710,14 +719,14 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
             
             {/* Inline Language Selector */}
             {onChangeLanguage && (
-              <div className="flex items-center space-x-1 border-l border-emerald-200/50 pl-2 rtl:pr-2 rtl:pl-0 rtl:border-r rtl:border-l-0">
+              <div className="flex items-center space-x-1 border-l border-emerald-200/50 dark:border-slate-700 pl-2 rtl:pr-2 rtl:pl-0 rtl:border-r rtl:border-l-0">
                 <button
                   type="button"
                   onClick={() => onChangeLanguage('en')}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all ${
                     language === 'en' 
-                      ? 'bg-emerald-600 text-white' 
-                      : 'text-gray-400 hover:text-emerald-600'
+                      ? 'bg-emerald-600 text-white shadow-sm' 
+                      : 'text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                   }`}
                 >
                   EN
@@ -727,8 +736,8 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                   onClick={() => onChangeLanguage('hi')}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all ${
                     language === 'hi' 
-                      ? 'bg-emerald-600 text-white' 
-                      : 'text-gray-400 hover:text-emerald-600'
+                      ? 'bg-emerald-600 text-white shadow-sm' 
+                      : 'text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                   }`}
                   title="Hindi language"
                 >
@@ -739,8 +748,8 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                   onClick={() => onChangeLanguage('he')}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all ${
                     language === 'he' 
-                      ? 'bg-emerald-600 text-white' 
-                      : 'text-gray-400 hover:text-emerald-600'
+                      ? 'bg-emerald-600 text-white shadow-sm' 
+                      : 'text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                   }`}
                   title="Hebrew language"
                 >
@@ -751,40 +760,40 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
           </div>
 
           {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60 scrollbar-thin">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70 dark:bg-slate-950/70 scrollbar-thin">
             {messages.map((msg, i) => (
               <div 
                 key={i} 
                 className={`flex flex-col max-w-[85%] ${msg.sender === 'user' ? 'ms-auto items-end' : 'me-auto items-start'}`}
               >
-                <div className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                <div className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm font-medium ${
                   msg.sender === 'user' 
-                    ? 'bg-emerald-600 text-white rounded-br-none' 
-                    : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-br-none shadow-emerald-600/20' 
+                    : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700/70 rounded-bl-none shadow-sm'
                 }`}>
-                  <p>{msg.text}</p>
+                  <p className="whitespace-pre-line">{msg.text}</p>
                 </div>
-                <span className="text-[9px] text-gray-400 mt-1 px-1">{msg.time}</span>
+                <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 px-1 font-mono">{msg.time}</span>
               </div>
             ))}
             
             {/* Thinking / Analyzing Indicator */}
             {voiceStatus === 'analyzing' && (
-              <div className="flex items-center space-x-2 p-2 bg-emerald-50 rounded-2xl border border-emerald-100/55 max-w-[120px] animate-pulse">
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
-                <span className="text-[10px] font-semibold text-emerald-800">Analyzing...</span>
+              <div className="flex items-center space-x-2 p-2.5 bg-emerald-50 dark:bg-slate-800 rounded-2xl border border-emerald-100 dark:border-slate-700 max-w-[130px] animate-pulse">
+                <RefreshCw className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 animate-spin" />
+                <span className="text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">Analyzing...</span>
               </div>
             )}
 
             {/* Speaking / Pulsing Audio Waveform Visualizer */}
             {voiceStatus === 'speaking' && (
-              <div className="flex items-center justify-center space-x-1 h-6 bg-emerald-50/30 rounded-full w-24 px-3 py-1 border border-emerald-100/40">
+              <div className="flex items-center justify-center space-x-1 h-7 bg-emerald-50/80 dark:bg-emerald-950/50 rounded-full w-28 px-3 py-1 border border-emerald-200/60 dark:border-emerald-800/60">
                 {[1, 2, 3, 4, 5].map(v => (
                   <span 
                     key={v} 
-                    className="w-1 bg-emerald-600 rounded-full animate-bounce" 
+                    className="w-1 bg-emerald-600 dark:bg-emerald-400 rounded-full animate-bounce" 
                     style={{ 
-                      height: `${20 + Math.random() * 80}%`,
+                      height: `${25 + Math.random() * 75}%`,
                       animationDelay: `${v * 0.15}s`,
                       animationDuration: '0.6s' 
                     }} 
@@ -796,27 +805,27 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
           </div>
 
           {/* Suggested Prompts (Chips Drawer) */}
-          <div className="p-3 shrink-0 bg-white border-t border-gray-100">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-2 px-1">
+          <div className="p-3 shrink-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 px-1">
               {texts.quickPromptsTitle}
             </span>
             <div className="flex flex-col space-y-1.5 max-h-24 overflow-y-auto">
               <button 
                 onClick={() => handleChipClick(texts.prompts.soil)}
-                className="w-full text-left text-[11px] font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 py-1.5 px-3 rounded-xl transition-all truncate"
+                className="w-full text-left text-[11px] font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-slate-800/80 hover:bg-emerald-100 dark:hover:bg-slate-750 py-1.5 px-3 rounded-xl border border-emerald-100/50 dark:border-slate-700/50 transition-all truncate"
               >
                 🌱 {texts.prompts.soil}
               </button>
               <button 
                 onClick={() => handleChipClick(texts.prompts.budget)}
-                className="w-full text-left text-[11px] font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 py-1.5 px-3 rounded-xl transition-all truncate"
+                className="w-full text-left text-[11px] font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-slate-800/80 hover:bg-emerald-100 dark:hover:bg-slate-750 py-1.5 px-3 rounded-xl border border-emerald-100/50 dark:border-slate-700/50 transition-all truncate"
               >
                 💧 {texts.prompts.budget}
               </button>
               {budgetResult?.alerts && budgetResult.alerts.length > 0 && (
                 <button 
                   onClick={() => handleChipClick(texts.prompts.alerts)}
-                  className="w-full text-left text-[11px] font-medium text-red-800 bg-red-50 hover:bg-red-100 py-1.5 px-3 rounded-xl transition-all truncate animate-pulse border border-red-200"
+                  className="w-full text-left text-[11px] font-medium text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 py-1.5 px-3 rounded-xl transition-all truncate animate-pulse border border-rose-200 dark:border-rose-800/50"
                 >
                   ⚠️ {texts.prompts.alerts}
                 </button>
@@ -826,24 +835,24 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="p-2 shrink-0 bg-amber-50 border-t border-amber-100 text-[10px] text-amber-800 flex items-start px-4">
-              <AlertCircle className="w-3.5 h-3.5 mr-2 shrink-0 text-amber-600 mt-0.5" />
+            <div className="p-2 shrink-0 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-200/50 dark:border-amber-800/50 text-[10px] text-amber-800 dark:text-amber-300 flex items-start px-4">
+              <AlertCircle className="w-3.5 h-3.5 mr-2 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {/* Action Footer (Input + Mic) */}
-          <div className="p-4 shrink-0 bg-white border-t border-gray-100 flex items-center space-x-2 rtl:space-x-reverse">
+          <div className="p-3.5 shrink-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex items-center space-x-2 rtl:space-x-reverse">
             <button
               onClick={voiceStatus === 'listening' ? stopListening : startListening}
-              className={`p-3.5 rounded-full flex items-center justify-center transition-all ${
+              className={`p-3 rounded-2xl flex items-center justify-center transition-all ${
                 voiceStatus === 'listening'
-                  ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-100'
-                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                  ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/20'
+                  : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-slate-700'
               }`}
               title={voiceStatus === 'listening' ? "Stop recording" : "Talk to advisor"}
             >
-              {voiceStatus === 'listening' ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              {voiceStatus === 'listening' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
 
             <form onSubmit={handleSendText} className="flex-1 flex items-center space-x-1.5 rtl:space-x-reverse">
@@ -853,12 +862,12 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder={texts.inputPlaceholder}
                 disabled={voiceStatus === 'analyzing'}
-                className="flex-1 h-11 px-4 bg-gray-50 hover:bg-gray-100/90 focus:bg-white border-none rounded-2xl text-xs placeholder-gray-400 focus:ring-2 focus:ring-emerald-500/30 transition-all outline-none"
+                className="flex-1 h-10 px-3.5 bg-slate-50 hover:bg-slate-100/90 dark:bg-slate-800/90 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-slate-200/60 dark:border-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/30 transition-all outline-none"
               />
               <button 
                 type="submit"
                 disabled={!textInput.trim() || voiceStatus === 'analyzing'}
-                className="p-3 bg-emerald-600 rounded-2xl hover:bg-emerald-700 disabled:opacity-40 text-white transition-colors"
+                className="p-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-white rounded-xl shadow-md shadow-emerald-600/20 transition-all active:scale-95"
                 title="Send query"
               >
                 <Send className="w-4 h-4" />
@@ -877,17 +886,32 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
             className={`w-full h-full rounded-full transition-all flex items-center justify-center relative overflow-hidden ${buttonClass}`}
             title="Open AI Farm Advisor"
           >
-            {isOpen ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5 animate-bounce-subtle" />}
+            {isOpen ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
           </button>
         </div>
       ) : (
-        <button
-          onClick={toggleOpen}
-          className={`p-5 rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center relative overflow-hidden ${buttonClass}`}
-          title="Open AI Farm Advisor"
-        >
-          {isOpen ? <X className="w-6 h-6" /> : <MessageSquare className="w-6 h-6 animate-bounce-subtle" />}
-        </button>
+        <div className="fixed bottom-6 right-6 z-50 flex items-center group select-none">
+          {/* Ambient Glow */}
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 rounded-full blur-lg opacity-70 group-hover:opacity-100 animate-pulse transition duration-500 pointer-events-none" />
+
+          {/* Helper Tooltip Badge (shown when closed) */}
+          {!isOpen && (
+            <div className="hidden sm:flex items-center space-x-2 mr-3 rtl:mr-0 rtl:ml-3 bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-semibold py-2 px-3.5 rounded-full shadow-2xl border border-slate-700/60 backdrop-blur-md transition-all duration-300 transform group-hover:scale-105 pointer-events-none">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+              <span>AI Farm Advisor</span>
+            </div>
+          )}
+
+          <button
+            onClick={toggleOpen}
+            className={`p-4 md:p-5 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center justify-center relative overflow-hidden ${buttonClass}`}
+            title="Open AI Farm Advisor"
+            aria-label="Open AI Farm Advisor"
+          >
+            {isOpen ? <X className="w-6 h-6" /> : <MessageSquare className="w-6 h-6 animate-bounce-subtle" />}
+          </button>
+        </div>
       )}
     </>
   );

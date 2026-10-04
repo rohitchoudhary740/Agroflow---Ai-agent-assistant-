@@ -47,7 +47,12 @@ export const translations: Record<Language, Record<string, string>> = {
     billingDesc: "To generate videos, you must use a paid API key from a project with billing enabled.",
     videoPrompt: "Describe visual scene",
     generateVideo: "Generate Visual Simulation",
-    visualGallery: "Visual History"
+    visualGallery: "Visual History",
+    themeLight: "Light Mode",
+    themeDark: "Dark Mode",
+    toggleTheme: "Toggle theme",
+    liveStream: "Live IoT Stream",
+    offlineNotice: "Cloud Sync Ready"
   },
   he: {
     appTitle: "אגרו-פלואו",
@@ -94,7 +99,12 @@ export const translations: Record<Language, Record<string, string>> = {
     billingDesc: "כדי להפיק סרטונים, עליך להשתמש במפתח API בתשלום מפרויקט שבו החיוב מופעל.",
     videoPrompt: "תאר סצנה חזותית",
     generateVideo: "צור סימולציה חזותית",
-    visualGallery: "היסטוריה חזותית"
+    visualGallery: "היסטוריה חזותית",
+    themeLight: "מצב יום",
+    themeDark: "מצב לילה",
+    toggleTheme: "החלף מצב תצוגה",
+    liveStream: "שידור IoT חי",
+    offlineNotice: "סנכרון ענן מוכן"
   },
   hi: {
     appTitle: "एग्रोफ्लो",
@@ -141,6 +151,11 @@ export const translations: Record<Language, Record<string, string>> = {
     billingDesc: "वीडियो जेनरेट करने के लिए, आपको बिलिंग सक्षम प्रोजेक्ट से सशुल्क API कुंजी का उपयोग करना होगा।",
     videoPrompt: "दृश्य का वर्णन करें",
     generateVideo: "दृश्य सिमुलेशन उत्पन्न करें",
-    visualGallery: "दृश्य इतिहास"
+    visualGallery: "दृश्य इतिहास",
+    themeLight: "लाइट मोड",
+    themeDark: "डार्क मोड",
+    toggleTheme: "थीम बदलें",
+    liveStream: "लाइव IoT स्ट्रीम",
+    offlineNotice: "क्लाउड सिंक तैयार"
   }
 };

@@ -65,44 +65,55 @@ const AIModal: React.FC<Props> = ({ alert, farmData, onClose, language }) => {
   if (!alert) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-emerald-950/40 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-emerald-100 flex flex-col max-h-[90vh]">
-        <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 p-6 text-white shrink-0">
-          <div className="flex justify-between items-start mb-4">
-            <div className="p-2 bg-white/20 rounded-xl">
-              <Sparkles className="w-6 h-6" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="glass-card-elevated bg-white/95 dark:bg-slate-900/95 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 flex flex-col max-h-[90vh] transition-all">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 dark:from-emerald-800 dark:via-slate-800 dark:to-slate-900 p-6 text-white shrink-0 relative overflow-hidden">
+          <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none" />
+          <div className="flex justify-between items-start mb-4 relative z-10">
+            <div className="p-2.5 bg-white/15 dark:bg-emerald-500/20 backdrop-blur-sm rounded-2xl border border-white/20 dark:border-emerald-400/20 shadow-inner">
+              <Sparkles className="w-5 h-5 text-emerald-200" />
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-              <X className="w-6 h-6" />
+            <button 
+              onClick={onClose} 
+              className="p-2 hover:bg-white/15 rounded-full transition-colors text-white/90 hover:text-white"
+            >
+              <X className="w-5 h-5" />
             </button>
           </div>
-          <h2 className="text-2xl font-heading font-bold">AI Resolution Strategy</h2>
-          <p className="text-emerald-100 opacity-80 text-sm mt-1">Analyzing Alert: "{alert.message}"</p>
+          <h2 className="text-xl md:text-2xl font-heading font-bold text-white relative z-10">AI Resolution Strategy</h2>
+          <p className="text-emerald-100/90 dark:text-emerald-200/80 text-xs md:text-sm mt-1 font-medium relative z-10">
+            Target Alert: &ldquo;{alert.message}&rdquo;
+          </p>
         </div>
 
+        {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-6">
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center space-y-4">
-              <div className="w-12 h-12 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin"></div>
-              <p className="text-emerald-800 font-medium animate-pulse">AgroFlow AI is calculating mitigation steps...</p>
+              <div className="w-12 h-12 border-4 border-emerald-100 dark:border-slate-700 border-t-emerald-600 dark:border-t-emerald-400 rounded-full animate-spin"></div>
+              <p className="text-emerald-800 dark:text-emerald-300 font-semibold text-sm animate-pulse">AgroFlow AI is calculating mitigation steps...</p>
             </div>
           ) : (
             <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-              <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
-                <h3 className="text-emerald-900 font-bold flex items-center mb-3">
-                  <CheckCircle2 className="w-4 h-4 mr-2" /> Recommended Actions
+              <div className="bg-emerald-50/80 dark:bg-slate-800/80 p-5 rounded-2xl border border-emerald-100/80 dark:border-slate-700/80 shadow-sm">
+                <h3 className="text-emerald-900 dark:text-emerald-200 font-bold text-sm flex items-center mb-3">
+                  <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 dark:text-emerald-400" /> Recommended Actions
                 </h3>
-                <div className="prose prose-emerald text-sm text-emerald-800 leading-relaxed whitespace-pre-line">
+                <div className="prose prose-emerald text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line font-medium">
                   {response}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <button className="flex items-center justify-center space-x-2 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all text-xs">
+                <button className="flex items-center justify-center space-x-2 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/20 active:scale-95 transition-all text-xs">
                   <span>Execute Sync</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
-                <button onClick={onClose} className="flex items-center justify-center py-3 bg-gray-100 text-gray-600 rounded-xl font-bold hover:bg-gray-200 transition-all text-xs">
+                <button 
+                  onClick={onClose} 
+                  className="flex items-center justify-center py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold active:scale-95 transition-all text-xs"
+                >
                   Dismiss Alert
                 </button>
               </div>
@@ -110,8 +121,9 @@ const AIModal: React.FC<Props> = ({ alert, farmData, onClose, language }) => {
           )}
         </div>
         
-        <div className="p-4 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-400 text-center">
-          Advice based on local ${farmData?.location} weather grounding.
+        {/* Footer */}
+        <div className="p-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 text-center font-medium">
+          Advice grounded in local {farmData?.location} weather telemetry and crop sensors.
         </div>
       </div>
     </div>

@@ -5,34 +5,28 @@ import { GoogleGenAI } from "@google/genai";
  * (both Vite client-side locally and the cloud developer sandbox).
  */
 export function getGeminiApiKey(): string {
-  // 1. Try Vite's client-side environment variables (highly standard for local VS Code + Vite)
+  // 1. Try Vite's client-side environment variables (standard for Vite)
   if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
     const metaEnv = (import.meta as any).env;
-    if (metaEnv.VITE_GEMINI_API_KEY) {
-      return metaEnv.VITE_GEMINI_API_KEY;
-    }
-    if (metaEnv.VITE_API_KEY) {
-      return metaEnv.VITE_API_KEY;
-    }
+    if (metaEnv.VITE_GEMINI_API_KEY) return metaEnv.VITE_GEMINI_API_KEY;
+    if (metaEnv.VITE_API_KEY) return metaEnv.VITE_API_KEY;
+    if (metaEnv.GEMINI_API_KEY) return metaEnv.GEMINI_API_KEY;
+    if (metaEnv.API_KEY) return metaEnv.API_KEY;
   }
 
   // 2. Try window properties
   if (typeof window !== 'undefined') {
-    if ((window as any).GEMINI_API_KEY) {
-      return (window as any).GEMINI_API_KEY;
-    }
-    if ((window as any).process?.env?.API_KEY) {
-      return (window as any).process.env.API_KEY;
-    }
-    if ((window as any).process?.env?.GEMINI_API_KEY) {
-      return (window as any).process.env.GEMINI_API_KEY;
-    }
+    if ((window as any).VITE_GEMINI_API_KEY) return (window as any).VITE_GEMINI_API_KEY;
+    if ((window as any).GEMINI_API_KEY) return (window as any).GEMINI_API_KEY;
+    if ((window as any).process?.env?.VITE_GEMINI_API_KEY) return (window as any).process.env.VITE_GEMINI_API_KEY;
+    if ((window as any).process?.env?.API_KEY) return (window as any).process.env.API_KEY;
+    if ((window as any).process?.env?.GEMINI_API_KEY) return (window as any).process.env.GEMINI_API_KEY;
   }
 
   // 3. Try standard node process env in a heavily guarded try-catch block
   try {
     if (typeof process !== 'undefined' && process.env) {
-      return process.env.API_KEY || (process.env as any).GEMINI_API_KEY || "";
+      return process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY || "";
     }
   } catch (e) {
     // Suppress reference error
